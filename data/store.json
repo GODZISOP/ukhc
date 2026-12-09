@@ -1,0 +1,450 @@
+{
+  "websites": [
+    {
+      "slug": "ukhegloballlc",
+      "domain": "ukhegloballlc.com",
+      "name": "UKHE Global LLC",
+      "config": {
+        "companyName": "UKHE Global LLC",
+        "email": "info@ukhegloballlc.com",
+        "phonePrimary": "+966 50 9592864",
+        "heroTitle": "The skin remembers what the body forgets.",
+        "heroSubtitle": "Wholesale distribution and Amazon FBA management connecting verified brands and boutique retailers across US, UK, EU, and GCC markets.",
+        "aboutMission": "UKHE Global LLC is a wholesale distribution and Amazon FBA management partner connecting verified brands and boutique retailers across the US, UK, and GCC markets.",
+        "contactTagline": "Reach out for wholesale catalog pricing, Amazon FBA brand management, or distributor partnerships.",
+        "footerDescription": "Curated wholesale distribution & Amazon FBA management operated by UKHE Global LLC across US, UK, EU, and GCC markets."
+      },
+      "updatedAt": "2026-12-09T14:50:00.000Z"
+    }
+  ],
+  "inquiries": [
+    {
+      "id": "inq-1001",
+      "name": "Tariq Al-Mansoor",
+      "email": "tariq@riyadhretail.sa",
+      "topic": "Amazon FBA Wholesale",
+      "message": "Interested in 50+ unit wholesale pricing and Brand LOAs for UK/GCC Amazon FBA.",
+      "status": "New",
+      "createdAt": "2026-12-09T10:15:00.000Z"
+    },
+    {
+      "id": "inq-1002",
+      "name": "Claire Bennett",
+      "email": "claire@northapothecary.co.uk",
+      "topic": "Bulk Product Catalog",
+      "message": "Looking to stock Thornfield Body Cream and Heritage Leather Watches for Q1.",
+      "status": "Reviewed",
+      "createdAt": "2026-12-08T16:40:00.000Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "thornfield-cream",
+      "name": "Thornfield Body Cream",
+      "taglineTop": "Top Selling",
+      "taglineBottom": "Daily Skincare.",
+      "category": "Skincare",
+      "wholesalePrice": 22,
+      "msrp": 54,
+      "moq": "Min 12 units",
+      "imageSrc": "/images/thornfield-jar.png",
+      "staggerClass": "lg:mt-8 lg:min-h-[390px]",
+      "description": "Fast-moving natural body cream ready for Amazon FBA and retail shelves. Comes sealed with clean brand invoices for easy listing.",
+      "highlights": [
+        "100% genuine brand stock",
+        "Ready for Amazon FBA",
+        "High repeat customer demand"
+      ],
+      "tiers": [
+        {
+          "label": "12+",
+          "units": 12,
+          "unitPrice": 22
+        },
+        {
+          "label": "24+",
+          "units": 24,
+          "unitPrice": 20
+        },
+        {
+          "label": "50+",
+          "units": 50,
+          "unitPrice": 18
+        },
+        {
+          "label": "100+",
+          "units": 100,
+          "unitPrice": 16.5
+        }
+      ],
+      "editorialStamp": [
+        "Ready to",
+        "Sell."
+      ]
+    },
+    {
+      "id": "headphones",
+      "name": "Studio Wireless Headphones",
+      "taglineTop": "High Demand",
+      "taglineBottom": "Wireless Audio.",
+      "category": "Audio & Tech",
+      "wholesalePrice": 48,
+      "msrp": 129,
+      "moq": "Min 24 units",
+      "imageSrc": "/images/wholesale/headphones.png",
+      "staggerClass": "lg:-mt-2 lg:min-h-[430px]",
+      "description": "Popular wireless headphones with strong profit margins and year-round Amazon demand. Packed in retail boxes ready for fast shipping.",
+      "highlights": [
+        "Strong 60%+ profit margin",
+        "Retail-ready sealed boxes",
+        "Fast dispatch to Amazon"
+      ],
+      "tiers": [
+        {
+          "label": "24+",
+          "units": 24,
+          "unitPrice": 48
+        },
+        {
+          "label": "50+",
+          "units": 50,
+          "unitPrice": 44
+        },
+        {
+          "label": "100+",
+          "units": 100,
+          "unitPrice": 40
+        },
+        {
+          "label": "250+",
+          "units": 250,
+          "unitPrice": 37.5
+        }
+      ],
+      "editorialStamp": [
+        "Built to",
+        "Sell."
+      ]
+    },
+    {
+      "id": "watch",
+      "name": "Heritage Leather Watch",
+      "taglineTop": "Classic",
+      "taglineBottom": "Gift Favorite.",
+      "category": "Accessories",
+      "wholesalePrice": 36.5,
+      "msrp": 95,
+      "moq": "Min 20 units",
+      "imageSrc": "/images/wholesale/smartwatch.png",
+      "staggerClass": "lg:mt-4 lg:min-h-[410px]",
+      "description": "Stylish everyday watch with genuine leather strap and gift-box packaging. Great seller on Amazon and online retail stores.",
+      "highlights": [
+        "Gift-ready presentation box",
+        "Low return rate",
+        "Authorized brand supply"
+      ],
+      "tiers": [
+        {
+          "label": "20+",
+          "units": 20,
+          "unitPrice": 36.5
+        },
+        {
+          "label": "40+",
+          "units": 40,
+          "unitPrice": 33.5
+        },
+        {
+          "label": "80+",
+          "units": 80,
+          "unitPrice": 30.5
+        },
+        {
+          "label": "150+",
+          "units": 150,
+          "unitPrice": 28
+        }
+      ],
+      "editorialStamp": [
+        "Easy",
+        "Margin."
+      ]
+    },
+    {
+      "id": "sunglasses",
+      "name": "Classic Matte Sunglasses",
+      "taglineTop": "Lightweight",
+      "taglineBottom": "Best Seller.",
+      "category": "Accessories",
+      "wholesalePrice": 16,
+      "msrp": 45,
+      "moq": "Min 36 units",
+      "imageSrc": "/images/wholesale/sunglasses.png",
+      "staggerClass": "lg:mt-10 lg:min-h-[385px]",
+      "description": "Lightweight, low-FBA-fee sunglasses with UV protection and carry pouch. Ideal for quick stock turnover and bundle deals.",
+      "highlights": [
+        "Low Amazon shipping fees",
+        "UV400 sun protection",
+        "Includes branded pouch"
+      ],
+      "tiers": [
+        {
+          "label": "36+",
+          "units": 36,
+          "unitPrice": 16
+        },
+        {
+          "label": "72+",
+          "units": 72,
+          "unitPrice": 14.5
+        },
+        {
+          "label": "144+",
+          "units": 144,
+          "unitPrice": 13
+        },
+        {
+          "label": "300+",
+          "units": 300,
+          "unitPrice": 11.5
+        }
+      ],
+      "editorialStamp": [
+        "Fast",
+        "Mover."
+      ]
+    },
+    {
+      "id": "sneakers",
+      "name": "Court Edition Sneakers",
+      "taglineTop": "Everyday",
+      "taglineBottom": "Street Footwear.",
+      "category": "Footwear",
+      "wholesalePrice": 52,
+      "msrp": 135,
+      "moq": "Min 18 units",
+      "imageSrc": "/images/wholesale/sneaker.png",
+      "staggerClass": "lg:mt-0 lg:min-h-[425px]",
+      "description": "Clean everyday sneakers available in full size runs. Sourced directly from verified suppliers with authentic brand paperwork.",
+      "highlights": [
+        "Full range of sizes",
+        "100% authentic stock",
+        "High retail value"
+      ],
+      "tiers": [
+        {
+          "label": "18+",
+          "units": 18,
+          "unitPrice": 52
+        },
+        {
+          "label": "36+",
+          "units": 36,
+          "unitPrice": 48
+        },
+        {
+          "label": "72+",
+          "units": 72,
+          "unitPrice": 44.5
+        },
+        {
+          "label": "150+",
+          "units": 150,
+          "unitPrice": 41
+        }
+      ],
+      "editorialStamp": [
+        "Stock",
+        "Ready."
+      ]
+    },
+    {
+      "id": "speaker",
+      "name": "Echo Smart Speaker",
+      "taglineTop": "Smart Home",
+      "taglineBottom": "Top Pick.",
+      "category": "Audio & Tech",
+      "wholesalePrice": 34,
+      "msrp": 89,
+      "moq": "Min 15 units",
+      "imageSrc": "/images/wholesale/tumbler.png",
+      "staggerClass": "lg:mt-6 lg:min-h-[395px]",
+      "description": "Compact smart speaker with clear 360° sound and easy setup. A reliable top-performing tech item for wholesale buyers.",
+      "highlights": [
+        "Clear 360° room sound",
+        "Fast-moving electronics",
+        "Worldwide power support"
+      ],
+      "tiers": [
+        {
+          "label": "15+",
+          "units": 15,
+          "unitPrice": 34
+        },
+        {
+          "label": "30+",
+          "units": 30,
+          "unitPrice": 31
+        },
+        {
+          "label": "60+",
+          "units": 60,
+          "unitPrice": 28.5
+        },
+        {
+          "label": "120+",
+          "units": 120,
+          "unitPrice": 26
+        }
+      ],
+      "editorialStamp": [
+        "Smart",
+        "Profit."
+      ]
+    }
+  ],
+  "content": {
+    "hero": {
+      "brandName": "Thornfield",
+      "headline": "The skin remembers what the body forgets.",
+      "subtext": "A deeply nourishing, organic body cream crafted with wildcrafted botanicals, cold-pressed oils, and rich shea butter to restore, soften, and calm your skin.",
+      "ctaLabel": "See Collections"
+    },
+    "reasons": {
+      "heading": "Reasons to love Thornfield",
+      "items": [
+        {
+          "title": "PRO-PLANET",
+          "description": "Refillable apothecary glass and wildcrafted sourcing keep nature thriving."
+        },
+        {
+          "title": "CONVENIENT",
+          "description": "Small-batch body care delivered straight to your door whenever you need."
+        },
+        {
+          "title": "24HR HYDRATION",
+          "description": "Rich shea and cold-pressed botanicals leave skin deeply nourished for 24hrs."
+        },
+        {
+          "title": "PLANT POWERED",
+          "description": "All natural, free from parabens, silicones, and 100% vegan."
+        }
+      ]
+    },
+    "orbitAndMarquee": {
+      "orbitBadge": "Wholesale Collection",
+      "orbitHeading": "Five rituals, one complete line",
+      "orbitSubtext": "Built around our signature body cream—discover the five wholesale-ready formulations crafted for spas, boutiques, and modern apothecaries.",
+      "marqueeRow1": "THORNFIELD RENEWAL · RADIANT SKIN ·",
+      "marqueeRow2": "SCIENCE MEETS NATURE · BOTANICAL CARE ·",
+      "marqueeFooterLeft": "Restore · Soften · Hydrate",
+      "marqueeFooterRight": "200 ML · 6.7 FL.OZ"
+    },
+    "services": {
+      "badge": "Amazon FBA Wholesale",
+      "heading": "Wholesale Services",
+      "subtext": "Complete A-to-Z Amazon FBA Wholesale management—from brand approvals and distributor sourcing to 3PL prep and Buy Box scaling.",
+      "items": [
+        {
+          "tag": "01 / Research",
+          "metric": "25%+ Target ROI",
+          "title": "Profitable Product Hunting",
+          "detail": "Keepa & Buy Box history audits, BSR velocity checks, and 25%+ net ROI filtering."
+        },
+        {
+          "tag": "02 / Approvals",
+          "metric": "Direct Brand LOAs",
+          "title": "Brand & Distributor Accounts",
+          "detail": "Direct outreach to authorized US & UK distributors with trade accounts & LOAs."
+        },
+        {
+          "tag": "03 / Compliance",
+          "metric": "100% Compliant",
+          "title": "Category & Brand Ungating",
+          "detail": "Invoice-backed category & brand approvals to unlock high-demand FBA niches."
+        },
+        {
+          "tag": "04 / Sourcing",
+          "metric": "Tiered MOQ Savings",
+          "title": "Bulk Inventory Sourcing",
+          "detail": "MOQ negotiation, volume tier discounts, and verified supplier vetting."
+        },
+        {
+          "tag": "05 / Logistics",
+          "metric": "48hr Turnaround",
+          "title": "3PL Prep & FNSKU Labeling",
+          "detail": "Full inspection, poly-bagging, bundle kitting, and Amazon FBA inbound shipments."
+        },
+        {
+          "tag": "06 / Inventory",
+          "metric": "Zero Stockouts",
+          "title": "Restock & IPI Optimization",
+          "detail": "Automated reorder forecasting to prevent stockouts and storage overages."
+        },
+        {
+          "tag": "07 / Buy Box",
+          "metric": "Max Buy Box %",
+          "title": "Repricing & Buy Box Share",
+          "detail": "Smart repricer rules that win the Buy Box without triggering price wars."
+        },
+        {
+          "tag": "08 / Account",
+          "metric": "A+ Account Health",
+          "title": "Seller Central Management",
+          "detail": "Account health protection, suppressed listing fixes, and IP claim prevention."
+        },
+        {
+          "tag": "09 / Analytics",
+          "metric": "Weekly Reports",
+          "title": "Weekly P&L & ROI Reporting",
+          "detail": "Transparent unit economics, Amazon payout tracking, and capital scaling plan."
+        }
+      ]
+    },
+    "faqs": {
+      "heading": "Clear answers, direct process.",
+      "subtext": "Everything you need to know about wholesale sourcing, Amazon FBA management, and getting started.",
+      "items": [
+        {
+          "number": "01",
+          "question": "How do you source authorized Amazon Wholesale brands?",
+          "answer": "We partner directly with verified US, UK, and EU brand owners and authorized wholesale distributors. Every SKU comes with clean commercial invoices and Letters of Authorization (LOAs) suitable for Amazon brand and category ungating."
+        },
+        {
+          "number": "02",
+          "question": "What is the minimum capital or MOQ to start?",
+          "answer": "Catalog wholesale orders start from 12–36 units depending on the product tier. For full Done-For-You Amazon FBA Wholesale store management, most partners begin with a comfortable inventory budget that supports multi-brand diversification."
+        },
+        {
+          "number": "03",
+          "question": "Do you handle 3PL prep, FNSKU labeling, and FBA inbound?",
+          "answer": "Yes. All inventory is received at our 3PL prep facility, inspected for quality, poly-bagged or bundled as needed, labeled with FNSKU barcodes, and shipped directly into Amazon FBA fulfillment centers within 48 hours."
+        },
+        {
+          "number": "04",
+          "question": "What net ROI and Buy Box share can I expect?",
+          "answer": "We filter products using Keepa historical data, BSR velocity, and competition analysis—targeting 25%+ net ROI after Amazon referral fees, FBA fulfillment fees, prep, and inbound shipping."
+        },
+        {
+          "number": "05",
+          "question": "How do you protect Seller Central account health?",
+          "answer": "We only source from authorized supply chains, monitor Buy Box pricing with smart repricing rules to avoid price wars, and proactively resolve suppressed listings or compliance requests."
+        },
+        {
+          "number": "06",
+          "question": "Can I order samples or request a custom wholesale quote?",
+          "answer": "Yes—click any product card in the Wholesale Catalog above to inspect tiered pricing, add items to your Quote Bag, or request sample units before committing to bulk volume."
+        }
+      ]
+    }
+  },
+  "settings": {
+    "companyName": "UKHE Global LLC",
+    "email": "info@ukhegloballlc.com",
+    "phone": "+966 50 9592865",
+    "aboutText": "UKHE Global LLC is a wholesale distribution and Amazon FBA management partner connecting verified brands and boutique retailers across the US, UK, and GCC markets.",
+    "footerDescription": "Curated wholesale distribution & Amazon FBA management operated by UKHE Global LLC across US, UK, EU, and GCC markets.",
+    "supabaseUrl": "",
+    "supabaseAnonKey": ""
+  }
+}
