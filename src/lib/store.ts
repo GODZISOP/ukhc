@@ -1,3 +1,4 @@
+import os from "os";
 import { promises as fs } from "fs";
 import path from "path";
 import { CATALOG_ITEMS, type CatalogProduct } from "@/data/products";
@@ -82,6 +83,7 @@ export interface AdminStore {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
+const TMP_STORE_PATH = path.join(os.tmpdir(), "ukhc-store.json");
 
 const DEFAULT_CONTENT: SiteContentConfig = {
   hero: {
@@ -265,7 +267,7 @@ const DEFAULT_WEBSITES: ManagedWebsite[] = [
   },
 ];
 
-const DEFAULT_STORE: AdminStore = {
+export const DEFAULT_STORE: AdminStore = {
   websites: DEFAULT_WEBSITES,
   inquiries: [
     {
@@ -304,25 +306,48 @@ const DEFAULT_STORE: AdminStore = {
   },
 };
 
+function normalizeStore(parsed: Partial<AdminStore>): AdminStore {
+  return {
+    websites: parsed.websites?.length ? parsed.websites : DEFAULT_WEBSITES,
+    inquiries: parsed.inquiries ?? DEFAULT_STORE.inquiries,
+    products: parsed.products ?? CATALOG_ITEMS,
+    content: parsed.content ?? DEFAULT_CONTENT,
+    settings: { ...DEFAULT_STORE.settings, ...(parsed.settings ?? {}) },
+  };
+}
+
 export async function readStore(): Promise<AdminStore> {
+  // Try /tmp first (serverless runtime writes), then project data/store.json
+  for (const candidate of [TMP_STORE_PATH, STORE_PATH]) {
+    try {
+      const raw = await fs.readFile(candidate, "utf-8");
+      return normalizeStore(JSON.parse(raw) as Partial<AdminStore>);
+    } catch {
+      // Continue to next candidate
+    }
+  }
+
+  // Try seeding local data/store.json; ignore EROFS on read-only serverless hosts
   try {
-    const raw = await fs.readFile(STORE_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as Partial<AdminStore>;
-    return {
-      websites: parsed.websites?.length ? parsed.websites : DEFAULT_WEBSITES,
-      inquiries: parsed.inquiries ?? DEFAULT_STORE.inquiries,
-      products: parsed.products ?? CATALOG_ITEMS,
-      content: parsed.content ?? DEFAULT_CONTENT,
-      settings: { ...DEFAULT_STORE.settings, ...(parsed.settings ?? {}) },
-    };
-  } catch {
     await fs.mkdir(DATA_DIR, { recursive: true });
     await fs.writeFile(STORE_PATH, JSON.stringify(DEFAULT_STORE, null, 2));
-    return DEFAULT_STORE;
+  } catch {
+    // Ignore read-only filesystem errors
   }
+  return DEFAULT_STORE;
 }
 
 export async function writeStore(store: AdminStore): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(STORE_PATH, JSON.stringify(store, null, 2));
+  const payload = JSON.stringify(store, null, 2);
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(STORE_PATH, payload);
+  } catch {
+    // Fallback to /tmp on read-only serverless platforms (e.g. Vercel)
+    try {
+      await fs.writeFile(TMP_STORE_PATH, payload);
+    } catch {
+      // Never throw 500 on write failure
+    }
+  }
 }

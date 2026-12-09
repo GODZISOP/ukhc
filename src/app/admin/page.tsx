@@ -54,20 +54,25 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!unlocked) return;
-    fetch("/api/admin")
-      .then((res) => res.json())
+    fetch("/api/admin", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load");
+        return res.json();
+      })
       .then((data: AdminStore) => {
         setStore(data);
         const initialSite =
-          data.websites.find((w) => w.slug === "ukhegloballlc") ??
-          data.websites[0] ??
+          data.websites?.find((w) => w.slug === "ukhegloballlc") ??
+          data.websites?.[0] ??
           null;
         if (initialSite) {
           setSelectedSlug(initialSite.slug);
           setDraftSite(initialSite);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        flashNote("Could not load remote store; check connection.");
+      });
   }, [unlocked]);
 
   const handleLogin = async (e: FormEvent) => {
