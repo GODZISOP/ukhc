@@ -21,7 +21,11 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export function WholesaleCatalogSection() {
+export function WholesaleCatalogSection({
+  products = CATALOG_ITEMS,
+}: {
+  products?: CatalogProduct[];
+}) {
   const [activeCategory, setActiveCategory] =
     useState<(typeof CATEGORIES)[number]>("All");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -128,8 +132,8 @@ export function WholesaleCatalogSection() {
 
   const visibleItems =
     activeCategory === "All"
-      ? CATALOG_ITEMS
-      : CATALOG_ITEMS.filter((item) => item.category === activeCategory);
+      ? products
+      : products.filter((item) => item.category === activeCategory);
 
   const toggleItem = (id: string) => {
     setSelectedIds((prev) =>

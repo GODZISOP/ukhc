@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import type { SiteContentConfig } from "@/lib/store";
 
 interface FaqItem {
   number: string;
@@ -55,7 +56,17 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export function FaqSection() {
+export function FaqSection({
+  faqs,
+}: {
+  faqs?: SiteContentConfig["faqs"];
+}) {
+  const faqItems = faqs?.items?.length ? faqs.items : FAQ_ITEMS;
+  const faqHeading = faqs?.heading ?? "Clear answers, direct process.";
+  const faqSubtext =
+    faqs?.subtext ??
+    "Everything you need to know about wholesale sourcing, Amazon FBA management, and getting started.";
+
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -131,21 +142,18 @@ export function FaqSection() {
               08 / Frequently Asked
             </span>
             <h2 className="mt-3 font-serif text-[2.4rem] italic font-normal leading-[1.02] tracking-[-0.02em] text-[#151513] sm:text-[3.2rem] md:text-[3.8rem]">
-              Clear answers,
-              <br />
-              direct process.
+              {faqHeading}
             </h2>
           </div>
 
           <p className="max-w-[330px] text-[13px] leading-[1.6] text-[#54544E] sm:text-[14px]">
-            Everything you need to know about wholesale sourcing, Amazon FBA
-            management, and getting started.
+            {faqSubtext}
           </p>
         </div>
 
         {/* Vertical Animated Accordion Stack */}
         <div className="mt-10 flex flex-col gap-3">
-          {FAQ_ITEMS.map((item, idx) => {
+          {faqItems.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
               <div

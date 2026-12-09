@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { SiteSettings } from "@/lib/store";
 
 const INQUIRY_TOPICS = [
   "Amazon FBA Wholesale",
@@ -8,7 +9,14 @@ const INQUIRY_TOPICS = [
   "Brand Partnership",
 ] as const;
 
-export function ContactSection() {
+export function ContactSection({ settings }: { settings?: SiteSettings }) {
+  const companyName = settings?.companyName ?? "UKHE Global LLC";
+  const contactEmail = settings?.email ?? "info@ukhegloballlc.com";
+  const contactPhone = settings?.phone ?? "+966 50 9592864";
+  const telHref = `tel:${contactPhone.replace(/[^\d+]/g, "")}`;
+  const aboutText =
+    settings?.aboutText ??
+    "UKHE Global LLC is a wholesale distribution and Amazon FBA management partner connecting verified brands and boutique retailers across the US, UK, and GCC markets.";
   const [topic, setTopic] =
     useState<(typeof INQUIRY_TOPICS)[number]>("Amazon FBA Wholesale");
   const [name, setName] = useState("");
@@ -63,10 +71,10 @@ export function ContactSection() {
                     Direct Email
                   </span>
                   <a
-                    href="mailto:info@ukhegloballlc.com"
+                    href={`mailto:${contactEmail}`}
                     className="mt-1 inline-block text-[16px] font-semibold tracking-[-0.02em] text-[#151513] underline decoration-[#151513]/30 underline-offset-4 transition-opacity hover:opacity-75 sm:text-[17px]"
                   >
-                    info@ukhegloballlc.com
+                    {contactEmail}
                   </a>
                 </div>
 
@@ -75,23 +83,19 @@ export function ContactSection() {
                     Phone / WhatsApp
                   </span>
                   <a
-                    href="tel:+966509592864"
+                    href={telHref}
                     className="mt-1 inline-block text-[16px] font-semibold tracking-[-0.02em] text-[#151513] underline decoration-[#151513]/30 underline-offset-4 transition-opacity hover:opacity-75 sm:text-[17px]"
                   >
-                    +966 50 9592864
+                    {contactPhone}
                   </a>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-[#151513]/10 bg-[#EAEAE6]/80 p-4 text-[12.5px] leading-[1.6] text-[#4A4A44]">
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#151513]">
-                  About UKHE Global LLC
+                  About {companyName}
                 </span>
-                <p className="mt-1.5">
-                  UKHE Global LLC is a wholesale distribution and Amazon FBA
-                  management partner connecting verified brands and boutique
-                  retailers across the US, UK, and GCC markets.
-                </p>
+                <p className="mt-1.5">{aboutText}</p>
               </div>
             </div>
           </div>

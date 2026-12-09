@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { SiteSettings } from "@/lib/store";
 
 const FOOTER_LINKS = [
   { label: "Collections", href: "#collections" },
@@ -9,7 +10,15 @@ const FOOTER_LINKS = [
   { label: "Contact", href: "#contact" },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ settings }: { settings?: SiteSettings }) {
+  const companyName = settings?.companyName ?? "UKHE Global LLC";
+  const email = settings?.email ?? "info@ukhegloballlc.com";
+  const phone = settings?.phone ?? "+966 50 9592864";
+  const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
+  const footerDesc =
+    settings?.footerDescription ??
+    "Curated wholesale distribution & Amazon FBA management operated by UKHE Global LLC across US, UK, EU, and GCC markets.";
+
   return (
     <footer className="relative z-20 w-full bg-[#111110] text-[#EAEAE6]">
       <div className="mx-auto max-w-[1360px] px-6 py-16 sm:px-10 lg:px-14 lg:py-20">
@@ -20,24 +29,23 @@ export function SiteFooter() {
               href="/"
               className="text-[22px] font-semibold tracking-[-0.035em] text-white"
             >
-              UKHE Global LLC
+              {companyName}
             </Link>
             <p className="mt-3 max-w-[320px] text-[13px] leading-[1.6] text-white/65">
-              Curated wholesale distribution &amp; Amazon FBA management operated
-              by UKHE Global LLC across US, UK, EU, and GCC markets.
+              {footerDesc}
             </p>
             <div className="mt-4 flex flex-col gap-1.5">
               <a
-                href="mailto:info@ukhegloballlc.com"
+                href={`mailto:${email}`}
                 className="inline-block text-[14px] font-medium text-white underline decoration-white/30 underline-offset-4 transition-opacity hover:opacity-80"
               >
-                info@ukhegloballlc.com
+                {email}
               </a>
               <a
-                href="tel:+966509592864"
+                href={telHref}
                 className="inline-block text-[14px] font-medium text-white/85 transition-opacity hover:opacity-80"
               >
-                +966 50 9592864
+                {phone}
               </a>
             </div>
           </div>
@@ -72,18 +80,18 @@ export function SiteFooter() {
               <li>3PL Prep &amp; FNSKU Fulfillment</li>
               <li>
                 <a
-                  href="tel:+966509592864"
+                  href={telHref}
                   className="text-white/85 transition-opacity hover:opacity-75"
                 >
-                  +966 50 9592864
+                  {phone}
                 </a>
               </li>
               <li>
                 <a
-                  href="mailto:info@ukhegloballlc.com"
+                  href={`mailto:${email}`}
                   className="text-white transition-opacity hover:opacity-75"
                 >
-                  info@ukhegloballlc.com
+                  {email}
                 </a>
               </li>
             </ul>
@@ -92,7 +100,7 @@ export function SiteFooter() {
 
         {/* Bottom Copyright Row */}
         <div className="mt-8 flex flex-col items-start justify-between gap-4 text-[11px] uppercase tracking-[0.16em] text-white/50 sm:flex-row sm:items-center">
-          <span>© 2026 UKHE Global LLC · Thornfield. All rights reserved.</span>
+          <span>© 2026 {companyName} · Thornfield. All rights reserved.</span>
           <a
             href="#"
             className="text-white/80 transition-colors hover:text-white"

@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { label: "Contact", href: "#contact" },
 ];
 
-export function Navbar() {
+export function Navbar({ brandName = "Thornfield" }: { brandName?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -23,7 +23,7 @@ export function Navbar() {
           href="/"
           className="text-[18px] font-semibold tracking-[-0.035em] text-[#151513] transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151513]"
         >
-          Thornfield
+          {brandName}
         </Link>
 
         {/* Desktop navigation */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import type { SiteContentConfig } from "@/lib/store";
 
 interface AmazonServiceTile {
   title: string;
@@ -99,12 +100,33 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export function HorizontalServicesSection() {
+export function HorizontalServicesSection({
+  services,
+}: {
+  services?: SiteContentConfig["services"];
+}) {
   const wrapperRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   const darkBgRefs = useRef<(HTMLDivElement | null)[]>([]);
   const whiteContentRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const serviceColumns = services?.items?.length
+    ? [
+        services.items.slice(0, 3).map((item, i) => ({
+          ...item,
+          heightClass: AMAZON_SERVICE_COLUMNS[0][i]?.heightClass ?? "h-[33%]",
+        })),
+        services.items.slice(3, 6).map((item, i) => ({
+          ...item,
+          heightClass: AMAZON_SERVICE_COLUMNS[1][i]?.heightClass ?? "h-[33%]",
+        })),
+        services.items.slice(6, 9).map((item, i) => ({
+          ...item,
+          heightClass: AMAZON_SERVICE_COLUMNS[2][i]?.heightClass ?? "h-[33%]",
+        })),
+      ]
+    : AMAZON_SERVICE_COLUMNS;
 
   useLayoutEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -221,7 +243,7 @@ export function HorizontalServicesSection() {
               (Cards turn black on scroll & reveal white text)
               =================================================== */}
           <div className="grid h-full w-[215vw] shrink-0 grid-cols-3 gap-[5px] bg-[#151513] p-[5px] sm:w-[120vw] sm:gap-[6px] sm:p-[6px] lg:w-[82vw]">
-            {AMAZON_SERVICE_COLUMNS.map((col, colIdx) => (
+            {serviceColumns.map((col, colIdx) => (
               <div
                 key={`col-${colIdx}`}
                 className="flex h-full flex-col gap-[6px]"

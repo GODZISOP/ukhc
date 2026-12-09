@@ -3,42 +3,57 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import type { SiteContentConfig } from "@/lib/store";
 import { Navbar } from "./Navbar";
 import {
   WHOLESALE_PRODUCTS,
   WholesaleProductCard,
 } from "./WholesaleOrbitCard";
 
-interface FeatureItem {
-  title: string;
-  description: string;
-}
+const DEFAULT_HERO = {
+  brandName: "Thornfield",
+  headline: "Wholesale made simple for Amazon sellers.",
+  subtext:
+    "We supply genuine, ready-to-sell products from trusted brands directly to your Amazon store and retail business—with simple pricing and fast delivery.",
+  ctaLabel: "See Products",
+};
 
-const LEFT_FEATURES: FeatureItem[] = [
-  {
-    title: "DIRECT BRANDS",
-    description:
-      "100% genuine products sourced straight from verified brand suppliers.",
-  },
-  {
-    title: "FAST SHIPPING",
-    description:
-      "We pack, label, and ship your bulk orders directly to Amazon warehouses.",
-  },
-];
+const DEFAULT_REASONS = {
+  heading: "Why buy wholesale from us",
+  items: [
+    {
+      title: "DIRECT BRANDS",
+      description:
+        "100% genuine products sourced straight from verified brand suppliers.",
+    },
+    {
+      title: "FAST SHIPPING",
+      description:
+        "We pack, label, and ship your bulk orders directly to Amazon warehouses.",
+    },
+    {
+      title: "GOOD PROFIT",
+      description:
+        "Clear wholesale prices so you always earn a healthy margin on every sale.",
+    },
+    {
+      title: "EASY TO START",
+      description:
+        "Low minimum order quantities built for both new and growing sellers.",
+    },
+  ],
+};
 
-const RIGHT_FEATURES: FeatureItem[] = [
-  {
-    title: "GOOD PROFIT",
-    description:
-      "Clear wholesale prices so you always earn a healthy margin on every sale.",
-  },
-  {
-    title: "EASY TO START",
-    description:
-      "Low minimum order quantities built for both new and growing sellers.",
-  },
-];
+const DEFAULT_ORBIT_MARQUEE = {
+  orbitBadge: "Amazon Wholesale Line",
+  orbitHeading: "Five best-selling wholesale items",
+  orbitSubtext:
+    "High-demand products ready for Amazon FBA and retail stores—easy to order in bulk with clear profit margins.",
+  marqueeRow1: "AMAZON WHOLESALE · GENUINE BRANDS ·",
+  marqueeRow2: "DIRECT SUPPLY · FAST DELIVERY ·",
+  marqueeFooterLeft: "Source · Prep · Ship",
+  marqueeFooterRight: "UKHE Global LLC",
+};
 
 function CheckBadge() {
   return (
@@ -73,7 +88,16 @@ function easeOutBack(t: number): number {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 }
 
-export function ScrollProductExperience() {
+export function ScrollProductExperience({
+  content,
+}: {
+  content?: Pick<SiteContentConfig, "hero" | "reasons" | "orbitAndMarquee">;
+}) {
+  const hero = content?.hero ?? DEFAULT_HERO;
+  const reasons = content?.reasons ?? DEFAULT_REASONS;
+  const orbitAndMarquee = content?.orbitAndMarquee ?? DEFAULT_ORBIT_MARQUEE;
+  const leftFeatures = reasons.items.slice(0, 2);
+  const rightFeatures = reasons.items.slice(2, 4);
   const stageRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
   const secondSlotRef = useRef<HTMLDivElement>(null);
@@ -362,19 +386,15 @@ export function ScrollProductExperience() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_48%,rgba(255,255,255,0.42),transparent_72%)]"
         />
 
-        <Navbar />
+        <Navbar brandName={hero.brandName} />
 
         <div className="relative z-20 mx-auto flex w-full max-w-[720px] flex-col items-center px-6 pt-6 text-center sm:pt-10">
           <h1 className="animate-hero-fade text-[2.35rem] font-semibold leading-[1.05] tracking-[-0.038em] text-[#151513] sm:text-[3.2rem] md:text-[3.85rem] lg:text-[4.25rem]">
-            Wholesale made simple
-            <br />
-            for Amazon sellers.
+            {hero.headline}
           </h1>
 
           <p className="animate-hero-fade-delay-1 mt-5 max-w-[460px] text-[13px] font-normal leading-[1.58] tracking-[-0.005em] text-[#52524C] sm:mt-6 sm:text-[14px]">
-            We supply genuine, ready-to-sell products from trusted brands
-            directly to your Amazon store and retail business—with simple
-            pricing and fast delivery.
+            {hero.subtext}
           </p>
 
           <div className="animate-hero-fade-delay-2 mt-6 sm:mt-7">
@@ -382,7 +402,7 @@ export function ScrollProductExperience() {
               href="#collections"
               className="inline-flex items-center justify-center rounded-full border border-[#151513]/14 bg-[#F1F1ED] px-6 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-[#151513] shadow-[0_2px_10px_rgba(21,21,19,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#151513]/25 hover:bg-white hover:shadow-[0_6px_18px_rgba(21,21,19,0.1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151513]"
             >
-              See Products
+              {hero.ctaLabel}
             </Link>
           </div>
         </div>
@@ -433,7 +453,7 @@ export function ScrollProductExperience() {
             ref={sec2HeadingRef}
             className="text-center font-serif text-[2rem] italic font-normal tracking-[-0.015em] text-[#151513] will-change-transform sm:text-[2.6rem] md:text-[3rem]"
           >
-            Why buy wholesale from us
+            {reasons.heading}
           </h2>
 
           <div className="mt-14 grid grid-cols-1 items-center gap-12 md:mt-16 md:grid-cols-[1fr_minmax(260px,360px)_1fr] md:gap-8 lg:gap-14">
@@ -441,7 +461,7 @@ export function ScrollProductExperience() {
               ref={sec2LeftColRef}
               className="order-2 flex flex-col gap-12 will-change-transform md:order-1 md:gap-16"
             >
-              {LEFT_FEATURES.map((item) => (
+              {leftFeatures.map((item) => (
                 <div
                   key={item.title}
                   className="mx-auto flex max-w-[230px] flex-col items-center text-center"
@@ -477,7 +497,7 @@ export function ScrollProductExperience() {
               ref={sec2RightColRef}
               className="order-3 flex flex-col gap-12 will-change-transform md:gap-16"
             >
-              {RIGHT_FEATURES.map((item) => (
+              {rightFeatures.map((item) => (
                 <div
                   key={item.title}
                   className="mx-auto flex max-w-[230px] flex-col items-center text-center"
@@ -514,14 +534,13 @@ export function ScrollProductExperience() {
             }`}
           >
             <span className="inline-block rounded-full border border-[#151513]/12 bg-[#FAF9F5]/80 px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#2F5220]">
-              Amazon Wholesale Line
+              {orbitAndMarquee.orbitBadge}
             </span>
             <h2 className="mt-4 font-serif text-[2rem] italic font-normal tracking-[-0.015em] text-[#151513] sm:text-[2.6rem] md:text-[3rem]">
-              Five best-selling wholesale items
+              {orbitAndMarquee.orbitHeading}
             </h2>
             <p className="mt-3 text-[13px] leading-[1.6] text-[#54544E] sm:text-[14px]">
-              High-demand products ready for Amazon FBA and retail stores—easy
-              to order in bulk with clear profit margins.
+              {orbitAndMarquee.orbitSubtext}
             </p>
           </div>
 
@@ -615,7 +634,7 @@ export function ScrollProductExperience() {
                   key={`r1-${dup}`}
                   className="font-serif text-[3.4rem] font-normal uppercase leading-[0.92] tracking-[-0.02em] text-[#6B6B5F]/55 sm:text-[5.2rem] md:text-[6.6rem] lg:text-[7.6rem]"
                 >
-                  AMAZON WHOLESALE · GENUINE BRANDS ·&nbsp;
+                  {orbitAndMarquee.marqueeRow1}&nbsp;
                 </span>
               ))}
             </div>
@@ -627,7 +646,7 @@ export function ScrollProductExperience() {
                   key={`r2-${dup}`}
                   className="font-serif text-[3.4rem] font-normal uppercase leading-[0.92] tracking-[-0.02em] text-[#4C583E]/50 sm:text-[5.2rem] md:text-[6.6rem] lg:text-[7.6rem]"
                 >
-                  DIRECT SUPPLY · FAST DELIVERY ·&nbsp;
+                  {orbitAndMarquee.marqueeRow2}&nbsp;
                 </span>
               ))}
             </div>
@@ -647,8 +666,8 @@ export function ScrollProductExperience() {
 
         {/* Bottom Editorial Micro-Footer */}
         <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-6 text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#54544E] sm:px-10 lg:px-14">
-          <span>Source · Prep · Ship</span>
-          <span>UKHE Global LLC</span>
+          <span>{orbitAndMarquee.marqueeFooterLeft}</span>
+          <span>{orbitAndMarquee.marqueeFooterRight}</span>
         </div>
       </section>
     </div>
