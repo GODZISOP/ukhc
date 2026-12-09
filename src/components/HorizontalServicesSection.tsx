@@ -134,6 +134,17 @@ export function HorizontalServicesSection({
     ).matches;
 
     let rafId = 0;
+    let lastWidth = window.innerWidth;
+    let scrollableDistance = 0;
+    let maxTranslate = 0;
+
+    const measure = () => {
+      const wrapper = wrapperRef.current;
+      const track = trackRef.current;
+      if (!wrapper || !track) return;
+      scrollableDistance = Math.max(1, wrapper.offsetHeight - window.innerHeight);
+      maxTranslate = Math.max(0, track.scrollWidth - window.innerWidth);
+    };
 
     const updateHorizontalScroll = () => {
       rafId = 0;
@@ -142,13 +153,12 @@ export function HorizontalServicesSection({
       if (!wrapper || !track) return;
 
       const rect = wrapper.getBoundingClientRect();
-      const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
-      if (scrollableDistance <= 0) return;
+      // Skip work when section is completely offscreen
+      if (rect.bottom < -100 || rect.top > window.innerHeight + 100) return;
 
       const progress = prefersReducedMotion
         ? 0
         : clamp01(-rect.top / scrollableDistance);
-      const maxTranslate = Math.max(0, track.scrollWidth - window.innerWidth);
       const tx = prefersReducedMotion ? 0 : -progress * maxTranslate;
 
       track.style.transform = `translate3d(${tx}px, 0, 0)`;
@@ -179,18 +189,22 @@ export function HorizontalServicesSection({
       }
     };
 
+    const handleResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      measure();
+      schedule();
+    };
+
+    measure();
     updateHorizontalScroll();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-
-    const resizeObserver = new ResizeObserver(schedule);
-    if (trackRef.current) resizeObserver.observe(trackRef.current);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      resizeObserver.disconnect();
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
 

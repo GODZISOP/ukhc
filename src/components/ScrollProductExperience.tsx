@@ -122,6 +122,7 @@ export function ScrollProductExperience({
 
   const [sectionThreeVisible, setSectionThreeVisible] = useState(false);
   const [orbitPaused, setOrbitPaused] = useState(false);
+  const [orbitInView, setOrbitInView] = useState(false);
 
   useLayoutEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -145,10 +146,49 @@ export function ScrollProductExperience({
       observer.observe(sectionThree);
     }
 
-    let rafId = 0;
+    // Pause continuous orbit CSS animations when Section 3 is offscreen (huge iPhone battery/FPS win)
+    let orbitObserver: IntersectionObserver | null = null;
+    if (sectionThree && !prefersReducedMotion) {
+      orbitObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === sectionThree) {
+              setOrbitInView(entry.isIntersecting);
+            }
+          }
+        },
+        { rootMargin: "120px 0px" }
+      );
+      orbitObserver.observe(sectionThree);
+    }
 
-    const updateScrollChoreography = () => {
-      rafId = 0;
+    let rafId = 0;
+    let lastWidth = window.innerWidth;
+
+    // Cached geometry to avoid getBoundingClientRect() layout thrashing on iPhone scroll
+    let cached = {
+      vh: window.innerHeight,
+      startX: 0,
+      startY: 0,
+      startW: 0,
+      midX: 0,
+      midY: 0,
+      midW: 0,
+      sec3X: 0,
+      sec3Y: 0,
+      sec3W: 0,
+      sec4X: 0,
+      sec4Y: 0,
+      sec4W: 0,
+      sec2TopDoc: 0,
+      sec3TopDoc: 0,
+      sec4TopDoc: 0,
+      radius: 245,
+      slideDist: 68,
+      ready: false,
+    };
+
+    const measureGeometry = () => {
       const stage = stageRef.current;
       const heroSlot = heroSlotRef.current;
       const secondSlot = secondSlotRef.current;
@@ -188,45 +228,90 @@ export function ScrollProductExperience({
         return;
       }
 
-      const startX = heroRect.left - stageRect.left;
-      const startY = heroRect.top - stageRect.top;
-      const startW = heroRect.width;
+      const scrollY = window.scrollY;
+      const isMobile = window.innerWidth < 640;
+      const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
 
-      const midX = secondRect.left - stageRect.left;
-      const midY = secondRect.top - stageRect.top;
-      const midW = secondRect.width;
+      cached = {
+        vh: window.innerHeight,
+        startX: heroRect.left - stageRect.left,
+        startY: heroRect.top - stageRect.top,
+        startW: heroRect.width,
+        midX: secondRect.left - stageRect.left,
+        midY: secondRect.top - stageRect.top,
+        midW: secondRect.width,
+        sec3X: thirdRect.left - stageRect.left,
+        sec3Y: thirdRect.top - stageRect.top,
+        sec3W: thirdRect.width,
+        sec4X: fourthRect.left - stageRect.left,
+        sec4Y: fourthRect.top - stageRect.top,
+        sec4W: fourthRect.width,
+        sec2TopDoc: secondSection.getBoundingClientRect().top + scrollY,
+        sec3TopDoc: thirdSection.getBoundingClientRect().top + scrollY,
+        sec4TopDoc: fourthSection.getBoundingClientRect().top + scrollY,
+        radius: isMobile
+          ? Math.min(122, Math.floor(window.innerWidth * 0.3))
+          : isTablet
+          ? 205
+          : 245,
+        slideDist: isMobile ? 24 : 68,
+        ready: true,
+      };
 
-      const sec3X = thirdRect.left - stageRect.left;
-      const sec3Y = thirdRect.top - stageRect.top;
-      const sec3W = thirdRect.width;
+      // Set width ONCE on measure, never inside scroll loop
+      jarEl.style.width = `${cached.startW}px`;
+    };
 
-      const sec4X = fourthRect.left - stageRect.left;
-      const sec4Y = fourthRect.top - stageRect.top;
-      const sec4W = fourthRect.width;
+    const updateScrollChoreography = () => {
+      rafId = 0;
+      if (!cached.ready) measureGeometry();
+      const jarEl = floatingJarRef.current;
+      if (!cached.ready || !jarEl) return;
 
-      const viewportH = window.innerHeight;
-      const secondTop = secondSection.getBoundingClientRect().top;
-      const thirdTop = thirdSection.getBoundingClientRect().top;
-      const fourthTop = fourthSection.getBoundingClientRect().top;
+      const scrollY = window.scrollY;
+      const {
+        vh,
+        startX,
+        startY,
+        startW,
+        midX,
+        midY,
+        midW,
+        sec3X,
+        sec3Y,
+        sec3W,
+        sec4X,
+        sec4Y,
+        sec4W,
+        sec2TopDoc,
+        sec3TopDoc,
+        sec4TopDoc,
+        radius,
+        slideDist,
+      } = cached;
+
+      const secondTop = sec2TopDoc - scrollY;
+      const thirdTop = sec3TopDoc - scrollY;
+      const fourthTop = sec4TopDoc - scrollY;
 
       // Phase 1: Hero -> Section 2
-      const p1Start = viewportH * 0.92;
-      const p1End = viewportH * 0.14;
+      const p1Start = vh * 0.92;
+      const p1End = vh * 0.14;
       const t1 = prefersReducedMotion
         ? 0
         : easeInOutCubic(clamp01((p1Start - secondTop) / (p1Start - p1End)));
 
-      // Phase 2: Section 2 -> Section 3 (Main jar moves to center hub & 5 products emerge)
-      const p2Start = viewportH * 0.95;
-      const p2End = viewportH * 0.12;
+      // Phase 2: Section 2 -> Section 3
+      const p2Start = vh * 0.95;
+      const p2End = vh * 0.12;
       const rawT2 = prefersReducedMotion
         ? 1
         : clamp01((p2Start - thirdTop) / (p2Start - p2End));
       const t2 = easeInOutCubic(rawT2);
 
-      // Phase 3: Section 3 -> Section 4 (Main jar moves down in front of scrolling marquee text)
-      const p3Start = viewportH * 0.95;
-      const p3End = viewportH * 0.14;
+      // Phase 3: Section 3 -> Section 4
+      const p3Start = vh * 0.95;
+      const p3End = vh * 0.14;
       const rawT3 = prefersReducedMotion
         ? 0
         : clamp01((p3Start - fourthTop) / (p3Start - p3End));
@@ -255,7 +340,6 @@ export function ScrollProductExperience({
       }
 
       const currentScale = currentW / startW;
-      jarEl.style.width = `${startW}px`;
       jarEl.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) scale(${currentScale}) rotate(${tiltDeg}deg)`;
       jarEl.style.opacity = "1";
 
@@ -272,14 +356,10 @@ export function ScrollProductExperience({
         fourthShadowRef.current.style.opacity = `${t3}`;
       }
 
-      // Scroll-linked text emergence in Section 2: moves outward with the jar and settles into place
+      // Section 2 text emergence
       const textReveal = prefersReducedMotion ? 1 : clamp01((t1 - 0.12) / 0.78);
       const textEase = easeOutBack(textReveal);
       const safeOpacity = clamp01(textReveal * 1.25);
-
-      const isMobile = window.innerWidth < 640;
-      const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
-      const slideDist = isMobile ? 28 : 68;
 
       if (sec2HeadingRef.current) {
         const yOffset = (1 - textEase) * -28;
@@ -299,17 +379,11 @@ export function ScrollProductExperience({
         sec2RightColRef.current.style.transform = `translate3d(${xOffset}px, 0, 0) scale(${sc})`;
       }
 
-      // Emerge the 5 wholesale products outward from behind the central jar
+      // Orbit products emerge outward from behind central jar
       const emergeProgress = prefersReducedMotion
         ? 1
         : clamp01((rawT2 - 0.15) / 0.72);
       const radialFactor = prefersReducedMotion ? 1 : easeOutBack(emergeProgress);
-
-      const radius = isMobile
-        ? Math.min(122, Math.floor(window.innerWidth * 0.3))
-        : isTablet
-        ? 205
-        : 245;
 
       orbitItemRefs.current.forEach((itemEl, idx) => {
         if (!itemEl) return;
@@ -329,22 +403,28 @@ export function ScrollProductExperience({
       }
     };
 
+    const handleResize = () => {
+      // Ignore iOS Safari URL-bar vertical height jitter during touch scroll
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      measureGeometry();
+      scheduleUpdate();
+    };
+
+    measureGeometry();
     updateScrollChoreography();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
-    window.addEventListener("load", scheduleUpdate);
-
-    const resizeObserver = new ResizeObserver(scheduleUpdate);
-    if (stageRef.current) {
-      resizeObserver.observe(stageRef.current);
-    }
+    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("load", () => {
+      measureGeometry();
+      scheduleUpdate();
+    });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("load", scheduleUpdate);
-      resizeObserver.disconnect();
+      window.removeEventListener("resize", handleResize);
+      orbitObserver?.disconnect();
       observer?.disconnect();
     };
   }, []);
@@ -549,7 +629,7 @@ export function ScrollProductExperience({
             onMouseEnter={() => setOrbitPaused(true)}
             onMouseLeave={() => setOrbitPaused(false)}
             className={`relative mx-auto mt-12 flex h-[430px] w-full max-w-[680px] items-center justify-center sm:mt-14 sm:h-[580px] md:h-[640px] ${
-              orbitPaused ? "orbit-paused" : ""
+              orbitPaused || !orbitInView ? "orbit-paused" : ""
             }`}
           >
             {/* Outer subtle orbital ring guide */}

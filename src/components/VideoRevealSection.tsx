@@ -39,6 +39,7 @@ export function VideoRevealSection() {
     }
 
     let rafId = 0;
+    let lastWidth = window.innerWidth;
 
     const updateZoom = () => {
       rafId = 0;
@@ -46,11 +47,16 @@ export function VideoRevealSection() {
       const frameEl = frameRef.current;
       if (!sectionEl || !frameEl) return;
 
+      // On mobile touch screens, skip per-pixel video scaling so hardware video playback stays 60fps
+      if (prefersReducedMotion || window.innerWidth < 768) {
+        frameEl.style.transform = "scale(1)";
+        frameEl.style.opacity = "1";
+        return;
+      }
+
       const vh = window.innerHeight;
       const top = sectionEl.getBoundingClientRect().top;
-      const raw = prefersReducedMotion
-        ? 1
-        : clamp01((vh * 0.98 - top) / (vh * 0.72));
+      const raw = clamp01((vh * 0.98 - top) / (vh * 0.72));
       const t = easeOutCubic(raw);
 
       const scale = 0.88 + 0.12 * t;
@@ -66,14 +72,20 @@ export function VideoRevealSection() {
       }
     };
 
+    const handleResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      schedule();
+    };
+
     updateZoom();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", handleResize);
       observer?.disconnect();
     };
   }, []);

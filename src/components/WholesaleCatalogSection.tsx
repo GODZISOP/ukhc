@@ -60,6 +60,9 @@ export function WholesaleCatalogSection({
 
       const vh = window.innerHeight;
       const sectionRect = sectionEl.getBoundingClientRect();
+      // Skip work when catalog section is completely offscreen
+      if (sectionRect.bottom < -120 || sectionRect.top > vh + 120) return;
+
       const sectionTop = sectionRect.top;
       const sectionBottom = sectionRect.bottom;
       const gridTop = gridEl.getBoundingClientRect().top;

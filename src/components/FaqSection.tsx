@@ -86,7 +86,9 @@ export function FaqSection({
       if (!sectionEl || !headerEl) return;
 
       const vh = window.innerHeight;
-      const top = sectionEl.getBoundingClientRect().top;
+      const rect = sectionEl.getBoundingClientRect();
+      if (rect.bottom < -120 || rect.top > vh + 120) return;
+      const top = rect.top;
       const raw = prefersReducedMotion
         ? 1
         : clamp01((vh * 0.94 - top) / (vh * 0.65));
