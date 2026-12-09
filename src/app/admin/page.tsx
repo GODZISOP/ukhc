@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { AdminStore, ManagedWebsite } from "@/lib/store";
 import type { CatalogProduct } from "@/data/products";
+import "./admin.css";
 
 type AdminTab =
   | "hero"
@@ -14,8 +15,6 @@ type AdminTab =
   | "contact"
   | "inquiries"
   | "websites";
-
-const ADMIN_PASSCODE = "ukhe2026";
 
 const TABS: { key: AdminTab; label: string }[] = [
   { key: "hero", label: "01. Hero & Reasons" },
@@ -30,8 +29,10 @@ const TABS: { key: AdminTab; label: string }[] = [
 
 export default function AdminPage() {
   const [unlocked, setUnlocked] = useState(false);
-  const [passcode, setPasscode] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
 
   const [tab, setTab] = useState<AdminTab>("hero");
   const [store, setStore] = useState<AdminStore | null>(null);
@@ -44,11 +45,11 @@ export default function AdminPage() {
   const [newSiteDomain, setNewSiteDomain] = useState("");
 
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [statusNote, setStatusNote] = useState("");
+  const [notice, setNotice] = useState<string>("");
 
   const flashNote = (msg: string) => {
-    setStatusNote(msg);
-    setTimeout(() => setStatusNote(""), 2600);
+    setNotice(msg);
+    setTimeout(() => setNotice(""), 2800);
   };
 
   useEffect(() => {
@@ -69,13 +70,29 @@ export default function AdminPage() {
       .catch(() => {});
   }, [unlocked]);
 
-  const handleLogin = (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
-    if (passcode.trim() === ADMIN_PASSCODE) {
-      setUnlocked(true);
-      setAuthError("");
-    } else {
-      setAuthError("Incorrect passcode. Try ukhe2026");
+    setAuthError("");
+    setLoginBusy(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: loginEmail,
+          password: loginPassword,
+        }),
+      });
+      if (res.ok) {
+        setUnlocked(true);
+      } else {
+        const data = (await res.json()) as { error?: string };
+        setAuthError(data.error || "Invalid email or password.");
+      }
+    } catch {
+      setAuthError("Could not reach authentication server.");
+    } finally {
+      setLoginBusy(false);
     }
   };
 
@@ -90,7 +107,7 @@ export default function AdminPage() {
     if (res.ok) {
       const json = (await res.json()) as { store: AdminStore };
       setStore(json.store);
-      flashNote(`${label} saved.`);
+      flashNote(`Saved ${label}.`);
     }
     setSavingId(null);
   };
@@ -105,7 +122,7 @@ export default function AdminPage() {
     if (res.ok) {
       const json = (await res.json()) as { store: AdminStore };
       setStore(json.store);
-      flashNote(`Saved ${prod.name}`);
+      flashNote(`Saved "${prod.name}".`);
     }
     setSavingId(null);
   };
@@ -125,7 +142,7 @@ export default function AdminPage() {
     if (res.ok) {
       const json = (await res.json()) as { store: AdminStore };
       setStore(json.store);
-      flashNote("Contact & Footer settings saved.");
+      flashNote("Saved Contact, Footer & Supabase settings.");
     }
     setSavingId(null);
   };
@@ -156,7 +173,7 @@ export default function AdminPage() {
     if (res.ok) {
       const json = (await res.json()) as { store: AdminStore };
       setStore(json.store);
-      flashNote(`Saved ${draftSite.name}`);
+      flashNote(`Saved "${draftSite.name}".`);
     }
     setSavingId(null);
   };
@@ -201,99 +218,147 @@ export default function AdminPage() {
       setNewSiteName("");
       setNewSiteSlug("");
       setNewSiteDomain("");
-      flashNote(`Added ${website.name}`);
+      flashNote(`Created website "${website.name}".`);
     }
     setSavingId(null);
   };
 
   if (!unlocked) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#DFDFDB] px-6">
-        <div className="w-full max-w-[400px] rounded-[26px] border border-[#151513]/12 bg-[#EAEAE6] p-8 shadow-[0_20px_50px_rgba(21,21,19,0.08)]">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#54544E]">
-            UKHE Global LLC · Admin CMS
-          </span>
-          <h1 className="mt-2 font-serif text-[2rem] italic font-normal text-[#151513]">
-            Site Admin Panel
-          </h1>
-          <p className="mt-2 text-[12.5px] leading-[1.55] text-[#54544E]">
-            Edit every section of your website—Hero, Orbit, Marquee, Products,
-            Amazon Services, FAQs, Contact &amp; Footer.
-          </p>
-
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <input
-              type="password"
-              value={passcode}
-              onChange={(e) => setPasscode(e.target.value)}
-              placeholder="Passcode (ukhe2026)"
-              className="w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-4 py-2.5 text-[13px] text-[#151513] outline-none focus:border-[#151513]"
-            />
-            {authError && (
-              <p className="text-[12px] font-medium text-red-700">
-                {authError}
+      <div className="adm-root">
+        <div className="adm-login-wrap">
+          <div className="adm-login-card">
+            <div className="adm-login-header">
+              <div className="adm-login-eyebrow">CENTRALIZED CMS</div>
+              <h1 className="adm-login-title">Admin Console</h1>
+              <p className="adm-login-subtitle">
+                UKHE Global LLC — Multi-Website &amp; Catalog Management
               </p>
-            )}
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#151513] py-2.5 text-[12.5px] font-medium text-[#F5F5F2] transition-opacity hover:opacity-85"
-            >
-              Sign In to Admin
-            </button>
-          </form>
+            </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-[#151513]/10 pt-4 text-[11px] text-[#54544E]">
-            <span>Demo code: ukhe2026</span>
-            <Link href="/" className="font-medium text-[#151513] underline">
-              ← Live Site
-            </Link>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-700">
+                  Admin Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="info@ukhegloballlc.com"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-900"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-700">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-900"
+                />
+              </div>
+
+              {authError && (
+                <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {authError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loginBusy}
+                className="w-full rounded-md bg-zinc-950 py-2 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-60"
+              >
+                {loginBusy ? "Signing In..." : "Sign In"}
+              </button>
+            </form>
+
+            <div className="adm-login-footer">
+              <span>UKHE Global LLC</span>
+              <Link href="/" className="font-medium text-zinc-900 underline">
+                Back to Storefront
+              </Link>
+            </div>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#DFDFDB] text-[#151513]">
-      <header className="border-b border-[#151513]/10 bg-[#E7E7E3]">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
-          <div>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#54544E]">
-              UKHE Global LLC · Full Site Editor
-            </span>
-            <h1 className="text-[20px] font-semibold tracking-[-0.02em]">
-              Thornfield &amp; Wholesale Admin
-            </h1>
+    <div className="adm-root">
+      {/* Top Enterprise Header Bar */}
+      <header className="adm-topbar">
+        <div className="adm-topbar-left">
+          <div className="adm-brand-block">
+            <span className="adm-brand-title">UKHE Global CMS</span>
+            <span className="adm-role-tag">SUPER ADMIN</span>
           </div>
 
-          <div className="flex items-center gap-3">
-            {statusNote && (
-              <span className="rounded-full bg-[#2F5220]/12 px-3 py-1 text-[11px] font-semibold text-[#2F5220]">
-                {statusNote}
-              </span>
-            )}
-            <Link
-              href="/"
-              className="rounded-full border border-[#151513]/18 bg-[#F2F2EE] px-4 py-1.5 text-[12px] font-medium text-[#151513] hover:bg-white"
+          <div className="adm-divider-v" />
+
+          <div className="adm-switcher-group">
+            <select
+              value={selectedSlug}
+              onChange={(e) => {
+                const slug = e.target.value;
+                setSelectedSlug(slug);
+                const found = store?.websites.find((w) => w.slug === slug);
+                if (found) setDraftSite(found);
+              }}
+              className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-900"
             >
-              ← View Live Website
-            </Link>
+              {(store?.websites ?? []).map((w) => (
+                <option key={w.slug} value={w.slug}>
+                  {w.name} ({w.domain})
+                </option>
+              ))}
+            </select>
           </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {notice && (
+            <span className="rounded border border-zinc-300 bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-900">
+              {notice}
+            </span>
+          )}
+          <Link
+            href="/"
+            className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 hover:bg-zinc-50"
+          >
+            View Storefront
+          </Link>
+          <button
+            type="button"
+            onClick={() => setUnlocked(false)}
+            className="rounded-md border border-zinc-300 bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-200"
+          >
+            Sign Out
+          </button>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1320px] px-6 py-8 sm:px-10">
-        {/* Section Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#151513]/12 pb-4">
+      {/* Main Content Container */}
+      <div className="mx-auto max-w-[1200px] px-6 py-8">
+        {/* Flat Monochrome Tabs */}
+        <div className="mb-6 flex flex-wrap gap-1.5 border-b border-zinc-200 pb-3">
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-colors ${
+              className={`rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 tab === t.key
-                  ? "bg-[#151513] text-[#F5F5F2]"
-                  : "border border-[#151513]/14 bg-[#EAEAE6] text-[#151513] hover:bg-white"
+                  ? "border-zinc-950 bg-zinc-950 text-white"
+                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-950"
               }`}
             >
               {t.label}
@@ -302,27 +367,33 @@ export default function AdminPage() {
         </div>
 
         {!store ? (
-          <p className="mt-8 text-[13px] text-[#54544E]">
-            Loading admin data...
-          </p>
+          <div className="rounded-lg border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
+            Loading CMS configuration...
+          </div>
         ) : tab === "hero" ? (
-          <div className="mt-6 space-y-6">
-            <div className="rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-6">
-              <div className="flex items-center justify-between border-b border-[#151513]/10 pb-3">
-                <h2 className="text-[16px] font-semibold">
-                  Section 1 — Hero &amp; Brand
-                </h2>
+          <div className="space-y-6">
+            <div className="rounded-lg border border-zinc-200 bg-white p-6">
+              <div className="mb-4 flex items-center justify-between border-b border-zinc-100 pb-3">
+                <div>
+                  <h2 className="text-base font-semibold text-zinc-950">
+                    01. Header &amp; Hero Section
+                  </h2>
+                  <p className="text-xs text-zinc-500">
+                    Manage navbar brand, hero headline, subtext, and CTA button.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => saveContentSection("Hero & Reasons")}
-                  className="rounded-full bg-[#151513] px-5 py-1.5 text-[12px] font-medium text-white"
+                  className="rounded-md bg-zinc-950 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
                 >
-                  Save Hero &amp; Reasons
+                  Save Changes
                 </button>
               </div>
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-[11px] font-medium text-[#3A3A36]">
+                  <span className="text-xs font-medium text-zinc-700">
                     Navbar Brand Wordmark
                   </span>
                   <input
@@ -340,12 +411,12 @@ export default function AdminPage() {
                         },
                       })
                     }
-                    className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                    className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[11px] font-medium text-[#3A3A36]">
-                    CTA Button Label
+                  <span className="text-xs font-medium text-zinc-700">
+                    Hero CTA Label
                   </span>
                   <input
                     type="text"
@@ -362,12 +433,13 @@ export default function AdminPage() {
                         },
                       })
                     }
-                    className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                    className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                   />
                 </label>
               </div>
+
               <label className="mt-4 block">
-                <span className="text-[11px] font-medium text-[#3A3A36]">
+                <span className="text-xs font-medium text-zinc-700">
                   Hero Headline
                 </span>
                 <input
@@ -385,12 +457,13 @@ export default function AdminPage() {
                       },
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                 />
               </label>
+
               <label className="mt-4 block">
-                <span className="text-[11px] font-medium text-[#3A3A36]">
-                  Hero Subtext
+                <span className="text-xs font-medium text-zinc-700">
+                  Hero Subtitle
                 </span>
                 <textarea
                   rows={2}
@@ -407,17 +480,17 @@ export default function AdminPage() {
                       },
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                 />
               </label>
             </div>
 
-            <div className="rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-6">
-              <h2 className="text-[16px] font-semibold">
-                Section 2 — Reasons Cards
+            <div className="rounded-lg border border-zinc-200 bg-white p-6">
+              <h2 className="mb-3 text-base font-semibold text-zinc-950">
+                Section 2 — Why Buy Wholesale Cards
               </h2>
-              <label className="mt-3 block">
-                <span className="text-[11px] font-medium text-[#3A3A36]">
+              <label className="mb-4 block">
+                <span className="text-xs font-medium text-zinc-700">
                   Section Heading
                 </span>
                 <input
@@ -435,14 +508,15 @@ export default function AdminPage() {
                       },
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                 />
               </label>
-              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {store.content.reasons.items.map((item, idx) => (
                   <div
                     key={`reason-${idx}`}
-                    className="rounded-xl border border-[#151513]/10 bg-[#DFDFDB] p-4"
+                    className="rounded-md border border-zinc-200 bg-zinc-50 p-4"
                   >
                     <input
                       type="text"
@@ -458,7 +532,7 @@ export default function AdminPage() {
                           },
                         });
                       }}
-                      className="w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12.5px] font-semibold"
+                      className="w-full rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
                     />
                     <textarea
                       rows={2}
@@ -474,7 +548,7 @@ export default function AdminPage() {
                           },
                         });
                       }}
-                      className="mt-2 w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12px]"
+                      className="mt-2 w-full rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-xs"
                     />
                   </div>
                 ))}
@@ -482,22 +556,24 @@ export default function AdminPage() {
             </div>
           </div>
         ) : tab === "orbit" ? (
-          <div className="mt-6 space-y-4 rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-6">
-            <div className="flex items-center justify-between border-b border-[#151513]/10 pb-3">
-              <h2 className="text-[16px] font-semibold">
-                Section 3 &amp; 4 — Wholesale Orbit &amp; Kinetic Marquee
+          <div className="space-y-4 rounded-lg border border-zinc-200 bg-white p-6">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+              <h2 className="text-base font-semibold">
+                02. Wholesale Orbit &amp; Marquee Text
               </h2>
               <button
                 type="button"
                 onClick={() => saveContentSection("Orbit & Marquee")}
-                className="rounded-full bg-[#151513] px-5 py-1.5 text-[12px] font-medium text-white"
+                className="rounded-md bg-zinc-950 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
               >
-                Save Orbit &amp; Marquee
+                Save Changes
               </button>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[11px] font-medium">Orbit Badge</span>
+                <span className="text-xs font-medium text-zinc-700">
+                  Orbit Badge
+                </span>
                 <input
                   type="text"
                   value={store.content.orbitAndMarquee.orbitBadge}
@@ -513,11 +589,13 @@ export default function AdminPage() {
                       },
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-medium">Orbit Heading</span>
+                <span className="text-xs font-medium text-zinc-700">
+                  Orbit Heading
+                </span>
                 <input
                   type="text"
                   value={store.content.orbitAndMarquee.orbitHeading}
@@ -533,12 +611,12 @@ export default function AdminPage() {
                       },
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                 />
               </label>
             </div>
             <label className="block">
-              <span className="text-[11px] font-medium">
+              <span className="text-xs font-medium text-zinc-700">
                 Marquee Row 1 (Scrolls Left)
               </span>
               <input
@@ -556,11 +634,11 @@ export default function AdminPage() {
                     },
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-medium">
+              <span className="text-xs font-medium text-zinc-700">
                 Marquee Row 2 (Scrolls Right)
               </span>
               <input
@@ -578,26 +656,26 @@ export default function AdminPage() {
                     },
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
               />
             </label>
           </div>
         ) : tab === "products" ? (
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {store.products.map((prod, idx) => (
               <div
                 key={prod.id}
-                className="space-y-3 rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-5"
+                className="space-y-3 rounded-lg border border-zinc-200 bg-white p-5"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#54544E]">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                     {prod.category}
                   </span>
                   <button
                     type="button"
                     disabled={savingId === prod.id}
                     onClick={() => saveProduct(prod)}
-                    className="rounded-full bg-[#151513] px-4 py-1 text-[11px] font-medium text-white"
+                    className="rounded-md bg-zinc-950 px-3 py-1 text-xs font-medium text-white hover:bg-zinc-800"
                   >
                     {savingId === prod.id ? "Saving..." : "Save SKU"}
                   </button>
@@ -605,7 +683,7 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">
-                    <span className="text-[10.5px] text-[#54544E]">Name</span>
+                    <span className="text-xs text-zinc-600">Name</span>
                     <input
                       type="text"
                       value={prod.name}
@@ -614,11 +692,11 @@ export default function AdminPage() {
                         next[idx] = { ...prod, name: e.target.value };
                         setStore({ ...store, products: next });
                       }}
-                      className="mt-1 w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12.5px]"
+                      className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[10.5px] text-[#54544E]">MOQ</span>
+                    <span className="text-xs text-zinc-600">MOQ</span>
                     <input
                       type="text"
                       value={prod.moq}
@@ -627,13 +705,11 @@ export default function AdminPage() {
                         next[idx] = { ...prod, moq: e.target.value };
                         setStore({ ...store, products: next });
                       }}
-                      className="mt-1 w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12.5px]"
+                      className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[10.5px] text-[#54544E]">
-                      Wholesale ($)
-                    </span>
+                    <span className="text-xs text-zinc-600">Wholesale ($)</span>
                     <input
                       type="number"
                       step="0.5"
@@ -646,13 +722,11 @@ export default function AdminPage() {
                         };
                         setStore({ ...store, products: next });
                       }}
-                      className="mt-1 w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12.5px]"
+                      className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[10.5px] text-[#54544E]">
-                      MSRP ($)
-                    </span>
+                    <span className="text-xs text-zinc-600">MSRP ($)</span>
                     <input
                       type="number"
                       step="1"
@@ -665,15 +739,13 @@ export default function AdminPage() {
                         };
                         setStore({ ...store, products: next });
                       }}
-                      className="mt-1 w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12.5px]"
+                      className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-sm"
                     />
                   </label>
                 </div>
 
                 <label className="block">
-                  <span className="text-[10.5px] text-[#54544E]">
-                    Detail Description
-                  </span>
+                  <span className="text-xs text-zinc-600">Description</span>
                   <textarea
                     rows={2}
                     value={prod.description}
@@ -682,22 +754,22 @@ export default function AdminPage() {
                       next[idx] = { ...prod, description: e.target.value };
                       setStore({ ...store, products: next });
                     }}
-                    className="mt-1 w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12px]"
+                    className="mt-1 w-full rounded border border-zinc-300 px-2.5 py-1.5 text-xs"
                   />
                 </label>
               </div>
             ))}
           </div>
         ) : tab === "services" ? (
-          <div className="mt-6 space-y-4 rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-6">
-            <div className="flex items-center justify-between border-b border-[#151513]/10 pb-3">
-              <h2 className="text-[16px] font-semibold">
-                Section 7 — Amazon FBA Wholesale Services (9 Cards)
+          <div className="space-y-4 rounded-lg border border-zinc-200 bg-white p-6">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+              <h2 className="text-base font-semibold">
+                04. Amazon Wholesale Services (9 Cards)
               </h2>
               <button
                 type="button"
                 onClick={() => saveContentSection("Amazon Services")}
-                className="rounded-full bg-[#151513] px-5 py-1.5 text-[12px] font-medium text-white"
+                className="rounded-md bg-zinc-950 px-4 py-1.5 text-xs font-medium text-white"
               >
                 Save All Services
               </button>
@@ -706,7 +778,7 @@ export default function AdminPage() {
               {store.content.services.items.map((srv, idx) => (
                 <div
                   key={`srv-${idx}`}
-                  className="space-y-2 rounded-xl border border-[#151513]/12 bg-[#111110] p-4 text-white"
+                  className="space-y-2 rounded-md border border-zinc-200 bg-zinc-50 p-4"
                 >
                   <div className="flex gap-2">
                     <input
@@ -723,7 +795,7 @@ export default function AdminPage() {
                           },
                         });
                       }}
-                      className="w-1/2 rounded bg-white/10 px-2 py-1 text-[11px] text-white"
+                      className="w-1/2 rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
                     />
                     <input
                       type="text"
@@ -739,7 +811,7 @@ export default function AdminPage() {
                           },
                         });
                       }}
-                      className="w-1/2 rounded bg-white/10 px-2 py-1 text-[11px] text-white"
+                      className="w-1/2 rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
                     />
                   </div>
                   <input
@@ -756,7 +828,7 @@ export default function AdminPage() {
                         },
                       });
                     }}
-                    className="w-full rounded bg-white/10 px-2.5 py-1.5 text-[13px] font-semibold text-white"
+                    className="w-full rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-sm font-semibold"
                   />
                   <textarea
                     rows={2}
@@ -772,18 +844,16 @@ export default function AdminPage() {
                         },
                       });
                     }}
-                    className="w-full rounded bg-white/10 px-2.5 py-1.5 text-[11.5px] text-white/85"
+                    className="w-full rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-xs"
                   />
                 </div>
               ))}
             </div>
           </div>
         ) : tab === "faqs" ? (
-          <div className="mt-6 space-y-4 rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-6">
-            <div className="flex items-center justify-between border-b border-[#151513]/10 pb-3">
-              <h2 className="text-[16px] font-semibold">
-                Section 8 — Vertical FAQs
-              </h2>
+          <div className="space-y-4 rounded-lg border border-zinc-200 bg-white p-6">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+              <h2 className="text-base font-semibold">05. FAQs</h2>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -809,14 +879,14 @@ export default function AdminPage() {
                       },
                     });
                   }}
-                  className="rounded-full border border-[#151513]/20 px-4 py-1.5 text-[11.5px] font-medium"
+                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium"
                 >
                   + Add FAQ
                 </button>
                 <button
                   type="button"
                   onClick={() => saveContentSection("FAQs")}
-                  className="rounded-full bg-[#151513] px-5 py-1.5 text-[12px] font-medium text-white"
+                  className="rounded-md bg-zinc-950 px-4 py-1.5 text-xs font-medium text-white"
                 >
                   Save FAQs
                 </button>
@@ -827,7 +897,7 @@ export default function AdminPage() {
               {store.content.faqs.items.map((faq, idx) => (
                 <div
                   key={`faq-${idx}`}
-                  className="space-y-2 rounded-xl border border-[#151513]/10 bg-[#DFDFDB] p-4"
+                  className="space-y-2 rounded-md border border-zinc-200 bg-zinc-50 p-4"
                 >
                   <div className="flex gap-2">
                     <input
@@ -844,7 +914,7 @@ export default function AdminPage() {
                           },
                         });
                       }}
-                      className="w-16 rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-2.5 py-1.5 text-[12px] font-semibold"
+                      className="w-16 rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
                     />
                     <input
                       type="text"
@@ -860,7 +930,7 @@ export default function AdminPage() {
                           },
                         });
                       }}
-                      className="flex-1 rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[13px] font-semibold"
+                      className="flex-1 rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold"
                     />
                   </div>
                   <textarea
@@ -877,7 +947,7 @@ export default function AdminPage() {
                         },
                       });
                     }}
-                    className="w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12px]"
+                    className="w-full rounded border border-zinc-300 bg-white px-3 py-1.5 text-xs"
                   />
                 </div>
               ))}
@@ -886,14 +956,16 @@ export default function AdminPage() {
         ) : tab === "contact" ? (
           <form
             onSubmit={saveSettings}
-            className="mt-6 max-w-[640px] space-y-4 rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-6"
+            className="max-w-[680px] space-y-4 rounded-lg border border-zinc-200 bg-white p-6"
           >
-            <h2 className="text-[16px] font-semibold">
-              Section 9 — Contact, About &amp; Footer
+            <h2 className="text-base font-semibold">
+              06. Contact, Footer &amp; Supabase Connection
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[11px] font-medium">Company Name</span>
+                <span className="text-xs font-medium text-zinc-700">
+                  Company Name
+                </span>
                 <input
                   type="text"
                   value={store.settings.companyName}
@@ -906,11 +978,13 @@ export default function AdminPage() {
                       },
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-4 py-2 text-[13px]"
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-medium">Direct Email</span>
+                <span className="text-xs font-medium text-zinc-700">
+                  Direct Email
+                </span>
                 <input
                   type="email"
                   value={store.settings.email}
@@ -920,12 +994,14 @@ export default function AdminPage() {
                       settings: { ...store.settings, email: e.target.value },
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-4 py-2 text-[13px]"
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
                 />
               </label>
             </div>
             <label className="block">
-              <span className="text-[11px] font-medium">Phone / WhatsApp</span>
+              <span className="text-xs font-medium text-zinc-700">
+                Phone / WhatsApp
+              </span>
               <input
                 type="text"
                 value={store.settings.phone}
@@ -935,11 +1011,13 @@ export default function AdminPage() {
                     settings: { ...store.settings, phone: e.target.value },
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-4 py-2 text-[13px]"
+                className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-medium">About Company</span>
+              <span className="text-xs font-medium text-zinc-700">
+                About UKHE Global LLC
+              </span>
               <textarea
                 rows={3}
                 value={store.settings.aboutText}
@@ -949,58 +1027,77 @@ export default function AdminPage() {
                     settings: { ...store.settings, aboutText: e.target.value },
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-4 py-2 text-[13px]"
+                className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
               />
             </label>
-            <label className="block">
-              <span className="text-[11px] font-medium">
-                Footer Description
-              </span>
-              <textarea
-                rows={2}
-                value={store.settings.footerDescription}
-                onChange={(e) =>
-                  setStore({
-                    ...store,
-                    settings: {
-                      ...store.settings,
-                      footerDescription: e.target.value,
-                    },
-                  })
-                }
-                className="mt-1 w-full rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-4 py-2 text-[13px]"
-              />
-            </label>
+            <div className="grid grid-cols-1 gap-4 border-t border-zinc-100 pt-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-medium text-zinc-700">
+                  Supabase URL
+                </span>
+                <input
+                  type="url"
+                  placeholder="https://xxxx.supabase.co"
+                  value={store.settings.supabaseUrl ?? ""}
+                  onChange={(e) =>
+                    setStore({
+                      ...store,
+                      settings: {
+                        ...store.settings,
+                        supabaseUrl: e.target.value,
+                      },
+                    })
+                  }
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-medium text-zinc-700">
+                  Supabase Anon Key
+                </span>
+                <input
+                  type="password"
+                  placeholder="eyJhbGciOi..."
+                  value={store.settings.supabaseAnonKey ?? ""}
+                  onChange={(e) =>
+                    setStore({
+                      ...store,
+                      settings: {
+                        ...store.settings,
+                        supabaseAnonKey: e.target.value,
+                      },
+                    })
+                  }
+                  className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
             <button
               type="submit"
               disabled={savingId === "settings"}
-              className="rounded-full bg-[#151513] px-6 py-2.5 text-[12px] font-medium text-[#F5F5F2] hover:opacity-85"
+              className="rounded-md bg-zinc-950 px-5 py-2 text-xs font-medium text-white hover:bg-zinc-800"
             >
-              {savingId === "settings"
-                ? "Saving..."
-                : "Save Contact & Footer"}
+              {savingId === "settings" ? "Saving..." : "Save Settings"}
             </button>
           </form>
         ) : tab === "inquiries" ? (
-          <div className="mt-6 space-y-3">
+          <div className="space-y-3">
             {store.inquiries.map((inq) => (
               <div
                 key={inq.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-lg border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-[15px] font-semibold text-[#151513]">
+                    <span className="text-sm font-semibold text-zinc-950">
                       {inq.name}
                     </span>
-                    <span className="text-[12px] text-[#54544E]">
-                      {inq.email}
-                    </span>
-                    <span className="rounded-full bg-[#151513]/8 px-2.5 py-0.5 text-[10px] font-semibold text-[#151513]">
+                    <span className="text-xs text-zinc-500">{inq.email}</span>
+                    <span className="rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
                       {inq.topic}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[13px] text-[#4A4A44]">
+                  <p className="mt-1 text-xs text-zinc-600">
                     {inq.message || "No message provided."}
                   </p>
                 </div>
@@ -1009,10 +1106,10 @@ export default function AdminPage() {
                   type="button"
                   disabled={savingId === inq.id}
                   onClick={() => toggleInquiryStatus(inq.id)}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-[11px] font-semibold transition-colors ${
+                  className={`shrink-0 rounded-md border px-3 py-1 text-xs font-medium ${
                     inq.status === "New"
-                      ? "bg-[#111110] text-white"
-                      : "bg-[#2F5220]/15 text-[#2F5220]"
+                      ? "border-zinc-950 bg-zinc-950 text-white"
+                      : "border-zinc-300 bg-zinc-100 text-zinc-700"
                   }`}
                 >
                   {inq.status}
@@ -1021,16 +1118,16 @@ export default function AdminPage() {
             ))}
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[300px_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#54544E]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                   Websites ({store.websites.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowNewSite((v) => !v)}
-                  className="rounded-full bg-[#151513] px-3 py-1 text-[11px] font-medium text-white"
+                  className="rounded-md bg-zinc-950 px-3 py-1 text-xs font-medium text-white"
                 >
                   {showNewSite ? "Cancel" : "+ Add Website"}
                 </button>
@@ -1039,7 +1136,7 @@ export default function AdminPage() {
               {showNewSite && (
                 <form
                   onSubmit={addNewWebsite}
-                  className="space-y-2.5 rounded-2xl border border-[#151513]/15 bg-[#EAEAE6] p-4"
+                  className="space-y-2.5 rounded-lg border border-zinc-200 bg-white p-4"
                 >
                   <input
                     type="text"
@@ -1047,7 +1144,7 @@ export default function AdminPage() {
                     placeholder="Company Name"
                     value={newSiteName}
                     onChange={(e) => setNewSiteName(e.target.value)}
-                    className="w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12px]"
+                    className="w-full rounded border border-zinc-300 px-2.5 py-1.5 text-xs"
                   />
                   <input
                     type="text"
@@ -1055,18 +1152,18 @@ export default function AdminPage() {
                     placeholder="Slug (e.g. rehmanglobal)"
                     value={newSiteSlug}
                     onChange={(e) => setNewSiteSlug(e.target.value)}
-                    className="w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12px]"
+                    className="w-full rounded border border-zinc-300 px-2.5 py-1.5 text-xs"
                   />
                   <input
                     type="text"
                     placeholder="Domain (e.g. rehmanglobal.com)"
                     value={newSiteDomain}
                     onChange={(e) => setNewSiteDomain(e.target.value)}
-                    className="w-full rounded-lg border border-[#151513]/15 bg-[#F5F5F2] px-3 py-1.5 text-[12px]"
+                    className="w-full rounded border border-zinc-300 px-2.5 py-1.5 text-xs"
                   />
                   <button
                     type="submit"
-                    className="w-full rounded-full bg-[#2F5220] py-1.5 text-[11.5px] font-medium text-white"
+                    className="w-full rounded-md bg-zinc-950 py-1.5 text-xs font-medium text-white"
                   >
                     Create Website
                   </button>
@@ -1082,18 +1179,18 @@ export default function AdminPage() {
                       setSelectedSlug(w.slug);
                       setDraftSite(w);
                     }}
-                    className={`w-full rounded-2xl border p-4 text-left ${
+                    className={`w-full rounded-lg border p-3.5 text-left ${
                       selectedSlug === w.slug
-                        ? "border-[#111110] bg-[#111110] text-white"
-                        : "border-[#151513]/10 bg-[#EAEAE6] text-[#151513]"
+                        ? "border-zinc-950 bg-zinc-950 text-white"
+                        : "border-zinc-200 bg-white text-zinc-900"
                     }`}
                   >
-                    <p className="text-[14px] font-semibold">{w.name}</p>
+                    <p className="text-sm font-semibold">{w.name}</p>
                     <p
-                      className={`text-[11px] ${
+                      className={`text-xs ${
                         selectedSlug === w.slug
-                          ? "text-white/65"
-                          : "text-[#54544E]"
+                          ? "text-zinc-400"
+                          : "text-zinc-500"
                       }`}
                     >
                       {w.domain} · /{w.slug}
@@ -1106,15 +1203,15 @@ export default function AdminPage() {
             {draftSite && (
               <form
                 onSubmit={saveWebsite}
-                className="space-y-4 rounded-2xl border border-[#151513]/10 bg-[#EAEAE6] p-6"
+                className="space-y-4 rounded-lg border border-zinc-200 bg-white p-6"
               >
-                <div className="flex items-center justify-between border-b border-[#151513]/10 pb-3">
-                  <h2 className="text-[16px] font-semibold">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                  <h2 className="text-base font-semibold">
                     {draftSite.name} ({draftSite.domain})
                   </h2>
                   <button
                     type="submit"
-                    className="rounded-full bg-[#151513] px-5 py-1.5 text-[12px] font-medium text-white"
+                    className="rounded-md bg-zinc-950 px-4 py-1.5 text-xs font-medium text-white"
                   >
                     Save Website
                   </button>
@@ -1133,7 +1230,7 @@ export default function AdminPage() {
                         },
                       })
                     }
-                    className="rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                    className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
                   />
                   <input
                     type="email"
@@ -1144,7 +1241,7 @@ export default function AdminPage() {
                         config: { ...draftSite.config, email: e.target.value },
                       })
                     }
-                    className="rounded-xl border border-[#151513]/15 bg-[#F5F5F2] px-3.5 py-2 text-[13px]"
+                    className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
                   />
                 </div>
               </form>
@@ -1152,6 +1249,6 @@ export default function AdminPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
