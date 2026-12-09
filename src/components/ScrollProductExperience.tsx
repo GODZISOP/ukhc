@@ -346,7 +346,7 @@ export function ScrollProductExperience() {
           height={682}
           priority
           sizes="(max-width: 768px) 46vw, 420px"
-          className="h-auto w-full select-none object-contain drop-shadow-[0_18px_28px_rgba(18,22,14,0.18)]"
+          className="h-auto w-full select-none object-contain"
         />
       </div>
 
@@ -380,7 +380,7 @@ export function ScrollProductExperience() {
           <div className="animate-hero-fade-delay-2 mt-6 sm:mt-7">
             <Link
               href="#collections"
-              className="inline-flex items-center justify-center rounded-full border border-[#151513]/14 bg-[#F1F1ED]/90 px-6 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-[#151513] shadow-[0_2px_10px_rgba(21,21,19,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#151513]/25 hover:bg-white hover:shadow-[0_6px_18px_rgba(21,21,19,0.1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151513]"
+              className="inline-flex items-center justify-center rounded-full border border-[#151513]/14 bg-[#F1F1ED] px-6 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-[#151513] shadow-[0_2px_10px_rgba(21,21,19,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#151513]/25 hover:bg-white hover:shadow-[0_6px_18px_rgba(21,21,19,0.1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#151513]"
             >
               See Products
             </Link>
@@ -392,7 +392,7 @@ export function ScrollProductExperience() {
           <div className="relative w-[124%] min-w-[540px] max-w-[1260px] shrink-0">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 left-1/2 h-10 w-[78%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(20,24,16,0.22)_0%,transparent_70%)] blur-xl"
+              className="pointer-events-none absolute bottom-1 left-1/2 h-10 w-[78%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(20,24,16,0.2)_0%,transparent_70%)]"
             />
 
             <Image
@@ -412,7 +412,7 @@ export function ScrollProductExperience() {
               <div
                 ref={heroShadowRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-[5%] left-1/2 h-[22%] w-[88%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(10,16,6,0.62)_0%,rgba(10,16,6,0.24)_52%,transparent_78%)] blur-[7px]"
+                className="pointer-events-none absolute -bottom-[5%] left-1/2 h-[22%] w-[88%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(10,16,6,0.55)_0%,rgba(10,16,6,0.2)_52%,transparent_78%)]"
               />
             </div>
           </div>
@@ -468,7 +468,7 @@ export function ScrollProductExperience() {
                   ref={secondShadowRef}
                   aria-hidden="true"
                   style={{ opacity: 0 }}
-                  className="pointer-events-none -mt-3 h-7 w-[74%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.22)_0%,rgba(21,21,19,0.08)_52%,transparent_76%)] blur-[6px] transition-opacity duration-300"
+                  className="pointer-events-none -mt-3 h-7 w-[74%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.2)_0%,rgba(21,21,19,0.06)_52%,transparent_76%)] transition-opacity duration-300"
                 />
               </div>
             </div>
@@ -571,7 +571,7 @@ export function ScrollProductExperience() {
                 ref={thirdShadowRef}
                 aria-hidden="true"
                 style={{ opacity: 0 }}
-                className="pointer-events-none -mt-2 h-6 w-[76%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.24)_0%,rgba(21,21,19,0.08)_52%,transparent_76%)] blur-[6px] transition-opacity duration-300"
+                className="pointer-events-none -mt-2 h-6 w-[76%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.22)_0%,rgba(21,21,19,0.06)_52%,transparent_76%)] transition-opacity duration-300"
               />
             </div>
           </div>
@@ -640,7 +640,7 @@ export function ScrollProductExperience() {
               ref={fourthShadowRef}
               aria-hidden="true"
               style={{ opacity: 0 }}
-              className="pointer-events-none -mt-3 h-7 w-[76%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.26)_0%,rgba(21,21,19,0.09)_52%,transparent_76%)] blur-[6px] transition-opacity duration-300"
+              className="pointer-events-none -mt-3 h-7 w-[76%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.24)_0%,rgba(21,21,19,0.07)_52%,transparent_76%)] transition-opacity duration-300"
             />
           </div>
         </div>

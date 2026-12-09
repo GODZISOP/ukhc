@@ -203,10 +203,10 @@ export function ProductDetailModal({
       aria-label={`${product.name} details`}
       className="fixed inset-0 z-50 overflow-y-auto"
     >
-      {/* Frosted Studio Canvas so it feels like expanding in place, not changing pages */}
+      {/* Clean Studio Canvas without heavy backdrop-blur for 60fps on iPhone */}
       <div
         ref={backdropRef}
-        className="min-h-full w-full bg-[#DFDFDB]/88 backdrop-blur-xl"
+        className="min-h-full w-full bg-[#DFDFDB]/96"
       >
         {/* Top Modal Bar */}
         <div
@@ -306,7 +306,7 @@ export function ProductDetailModal({
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-2 left-1/2 h-9 w-[72%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.22)_0%,transparent_72%)] blur-lg"
+                className="pointer-events-none absolute -bottom-2 left-1/2 h-9 w-[72%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(21,21,19,0.2)_0%,transparent_72%)]"
               />
               <Image
                 src={product.imageSrc}
@@ -314,7 +314,7 @@ export function ProductDetailModal({
                 width={640}
                 height={640}
                 priority
-                className={`relative z-10 h-full w-full select-none object-contain transition-transform duration-300 drop-shadow-[0_24px_40px_rgba(21,21,19,0.16)] ${
+                className={`relative z-10 h-full w-full select-none object-contain transition-transform duration-300 ${
                   product.blendMultiply ? "mix-blend-multiply" : ""
                 } ${viewFilterClass}`}
               />

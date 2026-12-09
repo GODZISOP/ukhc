@@ -53,7 +53,7 @@ export function WholesaleProductCard({
   product: WholesaleProduct;
 }) {
   return (
-    <div className="group flex w-[104px] flex-col items-center rounded-xl border border-[#151513]/10 bg-[#ECECE8]/95 p-2 text-center shadow-[0_12px_30px_rgba(21,21,19,0.1)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 hover:border-[#2F5220]/35 hover:shadow-[0_18px_38px_rgba(21,21,19,0.16)] sm:w-[158px] sm:rounded-2xl sm:p-3.5">
+    <div className="group flex w-[104px] flex-col items-center rounded-xl border border-[#151513]/10 bg-[#EFEFEB] p-2 text-center shadow-[0_8px_20px_rgba(21,21,19,0.08)] transition-transform duration-300 hover:-translate-y-1 hover:border-[#2F5220]/35 sm:w-[158px] sm:rounded-2xl sm:p-3.5">
       <div className="relative flex h-14 w-full items-center justify-center overflow-hidden rounded-lg bg-[#E3E3DF] p-1.5 sm:h-24 sm:rounded-xl sm:p-2">
         <Image
           src={product.imageSrc}

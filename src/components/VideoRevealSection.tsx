@@ -53,12 +53,10 @@ export function VideoRevealSection() {
         : clamp01((vh * 0.98 - top) / (vh * 0.72));
       const t = easeOutCubic(raw);
 
-      const scale = 0.86 + 0.14 * t;
-      const radius = Math.round(28 * (1 - t));
-      const opacity = clamp01(0.35 + 0.65 * t);
+      const scale = 0.88 + 0.12 * t;
+      const opacity = clamp01(0.4 + 0.6 * t);
 
       frameEl.style.transform = `scale(${scale})`;
-      frameEl.style.borderRadius = `${radius}px`;
       frameEl.style.opacity = `${opacity}`;
     };
 

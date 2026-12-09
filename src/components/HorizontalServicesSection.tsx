@@ -103,7 +103,7 @@ export function HorizontalServicesSection() {
   const wrapperRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const darkFillRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const darkBgRefs = useRef<(HTMLDivElement | null)[]>([]);
   const whiteContentRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useLayoutEffect(() => {
@@ -131,10 +131,10 @@ export function HorizontalServicesSection() {
 
       track.style.transform = `translate3d(${tx}px, 0, 0)`;
 
-      // Scroll-linked black card fill + white service text emergence
-      darkFillRefs.current.forEach((fillEl, idx) => {
+      // Pure GPU-composited black card scaleY wipe + white service text emergence
+      darkBgRefs.current.forEach((bgEl, idx) => {
         const whiteEl = whiteContentRefs.current[idx];
-        if (!fillEl || !whiteEl) return;
+        if (!bgEl || !whiteEl) return;
 
         const start = 0.06 + idx * 0.065;
         const cardRaw = prefersReducedMotion
@@ -142,13 +142,10 @@ export function HorizontalServicesSection() {
           : clamp01((progress - start) / 0.16);
         const t = easeOutCubic(cardRaw);
 
-        // Black fill wipes upward from bottom (clip-path) & fades in
-        const topClip = Math.round((1 - t) * 100);
-        fillEl.style.clipPath = `inset(${topClip}% 0% 0% 0%)`;
-        fillEl.style.opacity = `${clamp01(t * 1.4)}`;
+        bgEl.style.transform = `scaleY(${t})`;
+        bgEl.style.opacity = `${clamp01(t * 1.4)}`;
 
-        // White service text rises into place inside the black card
-        const textY = (1 - t) * 20;
+        const textY = (1 - t) * 18;
         whiteEl.style.opacity = `${clamp01((t - 0.15) / 0.85)}`;
         whiteEl.style.transform = `translate3d(0, ${textY}px, 0)`;
       });
@@ -243,14 +240,19 @@ export function HorizontalServicesSection() {
                         </span>
                       </div>
 
-                      {/* Scroll-triggered Black Card Layer + White Text */}
+                      {/* Pure GPU-composited Black Card Background + White Text */}
                       <div
                         ref={(el) => {
-                          darkFillRefs.current[flatIdx] = el;
+                          darkBgRefs.current[flatIdx] = el;
                         }}
-                        style={{ clipPath: "inset(100% 0% 0% 0%)", opacity: 0 }}
-                        className="absolute inset-0 z-10 flex flex-col justify-between bg-[#111110] p-4 will-change-[clip-path,opacity] sm:p-5"
-                      >
+                        style={{
+                          transform: "scaleY(0)",
+                          transformOrigin: "bottom",
+                          opacity: 0,
+                        }}
+                        className="absolute inset-0 z-10 bg-[#111110] will-change-transform"
+                      />
+                      <div className="absolute inset-0 z-20 flex flex-col justify-between p-4 sm:p-5">
                         <div
                           ref={(el) => {
                             whiteContentRefs.current[flatIdx] = el;
